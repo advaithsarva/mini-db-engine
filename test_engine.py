@@ -58,7 +58,7 @@ def test_engine():
     assert any(r["name"] == "kept" for r in rows2)
     assert not any(r["name"] == "doomed" for r in rows2)
 
-    print("OK — all assertions passed")
+    print("OK - all assertions passed")
 
 
 if __name__ == "__main__":
