@@ -54,6 +54,11 @@ class BTreeNode:
 
     @staticmethod
     def from_bytes(raw: bytes) -> "BTreeNode":
+        # ponytail: pickle keeps the page codec to two methods, at the cost of
+        # making a .db file executable code -- opening one this engine did not
+        # write runs whatever is in it. Fine for a single-process teaching
+        # engine that only ever reads its own files; swap in struct if that
+        # stops being true. Recorded under Limitations in the README.
         payload = pickle.loads(raw)
         return BTreeNode(payload["is_leaf"], payload["keys"], payload.get("values"), payload.get("children"))
 

@@ -91,3 +91,9 @@ Stated plainly, because each one is a real ceiling rather than an oversight:
 - Recovery is exercised only on the normal reopen path. **No test simulates a
   crash mid-flush**, so the WAL's redo path is verified by construction and by
   the reopen test, not by an actual interrupted write.
+- **The page format is `pickle`, so a database file is executable code.**
+  `BTreeNode.to_bytes`/`from_bytes` serialise each node with `pickle`, which
+  keeps the node code to two methods and is the right trade for a teaching
+  engine. It also means opening a `.db` file somebody else produced runs
+  whatever they put in it. Only ever open files this engine wrote. Swapping
+  the page codec for `struct` is the fix if that ever stops being true.
