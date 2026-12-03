@@ -74,7 +74,12 @@ class Database:
 
     def _insert(self, table, columns, values):
         cat, meta = self._get_table(table)
-        row = dict(zip(columns or meta["columns"], values))
+        # The catalog stores [name, type] pairs; without an explicit column list,
+        # values map to the declared column names in order.
+        cols = columns or [c[0] if isinstance(c, (list, tuple)) else c for c in meta["columns"]]
+        if len(cols) != len(values):
+            raise ValueError(f"{len(values)} values for {len(cols)} columns in {table}")
+        row = dict(zip(cols, values))
         rowid = meta["next_rowid"]
         bt = storage.BTree(self.pager, self.pool, meta["root_page"])
         bt.insert(rowid, row)

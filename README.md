@@ -27,7 +27,7 @@ python cli.py demo.db
 
 ```sql
 CREATE TABLE users (id INT, name TEXT, age INT);
-INSERT INTO users VALUES ('ada', 36);
+INSERT INTO users VALUES (1, 'ada', 36);
 SELECT name FROM users WHERE rowid = 1;
 BEGIN;
 UPDATE users SET age = 37 WHERE rowid = 1;

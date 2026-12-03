@@ -114,12 +114,16 @@ class Parser:
         self._expect("KEYWORD", "insert")
         self._expect("KEYWORD", "into")
         table = self._expect("IDENT").value
-        self._expect("OP", "(")
-        columns = [self._expect("IDENT").value]
-        while self._op(","):
+        # The column list is optional: `INSERT INTO t VALUES (...)` fills the
+        # table's columns in declared order (columns=None; cli._insert resolves it).
+        columns = None
+        if self._op("("):
             self._advance()
-            columns.append(self._expect("IDENT").value)
-        self._expect("OP", ")")
+            columns = [self._expect("IDENT").value]
+            while self._op(","):
+                self._advance()
+                columns.append(self._expect("IDENT").value)
+            self._expect("OP", ")")
         self._expect("KEYWORD", "values")
         self._expect("OP", "(")
         values = [self._advance().value]
